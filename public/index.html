@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gitsnap CLI – Safe AI-ready Git Context Snapshots</title>
+  <meta name="description" content="Gitsnap captures Git branch, status, diff, commits and recent files into clean Markdown or JSON, with built-in secret masking. Perfect for AI coding assistants." />
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --card: #12121a;
+      --accent: #00e5ff;
+      --accent2: #ff00aa;
+      --text: #e8e8f0;
+      --muted: #8888a0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      background-image: radial-gradient(ellipse at 20% 50%, rgba(0,229,255,0.08) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 20%, rgba(255,0,170,0.06) 0%, transparent 50%);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid #1e1e2e;
+      border-radius: 16px;
+      padding: 3rem;
+      max-width: 640px;
+      width: 100%;
+      box-shadow: 0 0 40px rgba(0,229,255,0.05);
+    }
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+    .tagline { color: var(--muted); font-size: 1.1rem; margin-bottom: 2rem; }
+    .badges { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2rem; }
+    .badge {
+      background: #1a1a28;
+      border: 1px solid #2a2a3a;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--accent);
+    }
+    pre {
+      background: #0d0d14;
+      border: 1px solid #1e1e2e;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin: 1.5rem 0;
+    }
+    code { color: var(--accent); }
+    .cta {
+      display: inline-block;
+      margin-top: 1.5rem;
+      padding: 0.75rem 1.5rem;
+      background: linear-gradient(90deg, var(--accent), #00b8d4);
+      color: #000;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 8px;
+      transition: transform 0.15s;
+    }
+    .cta:hover { transform: translateY(-2px); }
+    footer { margin-top: 2rem; color: var(--muted); font-size: 0.85rem; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Gitsnap CLI</h1>
+    <p class="tagline">Safe, fast, AI-ready Git context snapshots.</p>
+
+    <div class="badges">
+      <span class="badge">Node.js ≥ 18</span>
+      <span class="badge">MIT License</span>
+      <span class="badge">Secret Masking</span>
+      <span class="badge">Markdown + JSON</span>
+    </div>
+
+    <p>Capture branch, status, diff, commits and recent files into clean, sanitized Markdown or JSON — ready to paste into any AI coding assistant.</p>
+
+    <pre><code># Install
+npm install -g gitsnap-cli
+
+# Snapshot current repo
+gitsnap --diff --copy
+
+# JSON for scripts
+gitsnap --json > context.json</code></pre>
+
+    <a class="cta" href="https://github.com/lakshyakurup/gitsnap-cli" target="_blank" rel="noopener">View on GitHub →</a>
+  </div>
+
+  <footer>
+    Built with ❤️ for AI-assisted development · <a href="https://github.com/lakshyakurup/gitsnap-cli">Source</a>
+  </footer>
+</body>
+</html>
