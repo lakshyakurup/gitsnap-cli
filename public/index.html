@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gitsnap CLI — Safe AI-ready Git Context Snapshots</title>
+  <meta name="description" content="Gitsnap captures Git branch, status, diff, commits and recent files into clean Markdown or JSON with aggressive secret masking. Built for Copilot, ChatGPT, Claude, Cursor, and Grok." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07090d;
+      --bg2: #0d1117;
+      --panel: #11161d;
+      --panel2: #161b22;
+      --border: #21262d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3fb950;
+      --cyan: #58a6ff;
+      --pink: #f778ba;
+      --orange: #d29922;
+      --red: #f85149;
+      --glow: rgba(63, 185, 80, 0.15);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    code, pre, .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(12px);
+      background: rgba(7, 9, 13, 0.85);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.85rem 1.5rem; gap: 1rem;
+    }
+    .brand { font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; }
+    .brand span { color: var(--accent); }
+    .nav-links { display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.9rem; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      border: 1px solid var(--border); background: var(--panel2);
+      color: var(--text); padding: 0.55rem 1rem; border-radius: 8px;
+      font-weight: 600; font-size: 0.9rem; cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .btn:hover { border-color: var(--cyan); text-decoration: none; }
+    .btn-primary {
+      background: linear-gradient(135deg, #238636, #2ea043);
+      border-color: #3fb950; color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+
+    .hero {
+      max-width: 1100px; margin: 0 auto; padding: 4rem 1.5rem 3rem;
+      display: grid; gap: 2rem;
+    }
+    @media (min-width: 900px) {
+      .hero { grid-template-columns: 1.15fr 0.85fr; align-items: center; }
+    }
+    .pill {
+      display: inline-flex; gap: 0.5rem; align-items: center;
+      border: 1px solid var(--border); background: var(--panel);
+      padding: 0.35rem 0.75rem; border-radius: 999px;
+      color: var(--muted); font-size: 0.8rem; margin-bottom: 1rem;
+    }
+    .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 1rem;
+    }
+    h1 em { font-style: normal; color: var(--accent); }
+    .lead { color: var(--muted); font-size: 1.15rem; max-width: 36rem; margin-bottom: 1.5rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem; }
+    .stats { display: flex; flex-wrap: wrap; gap: 1.25rem; color: var(--muted); font-size: 0.9rem; }
+    .stats strong { color: var(--text); display: block; font-size: 1.2rem; }
+
+    .terminal {
+      background: #0b0f14; border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.45), 0 0 0 1px rgba(63,185,80,0.08);
+    }
+    .terminal-bar {
+      display: flex; align-items: center; gap: 0.4rem;
+      padding: 0.7rem 1rem; background: var(--panel2); border-bottom: 1px solid var(--border);
+      color: var(--muted); font-size: 0.8rem;
+    }
+    .dot-r, .dot-y, .dot-g { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-r { background: #ff5f56; } .dot-y { background: #ffbd2e; } .dot-g { background: #27c93f; }
+    .terminal pre {
+      padding: 1.1rem 1.2rem; font-size: 0.82rem; line-height: 1.55;
+      overflow-x: auto; color: #c9d1d9; white-space: pre-wrap;
+    }
+    .c-g { color: var(--accent); } .c-c { color: var(--cyan); } .c-m { color: var(--muted); } .c-p { color: var(--pink); }
+
+    section { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+    .section-title { font-size: 1.6rem; margin-bottom: 0.4rem; letter-spacing: -0.02em; }
+    .section-sub { color: var(--muted); margin-bottom: 1.5rem; max-width: 40rem; }
+
+    .grid-3 { display: grid; gap: 1rem; }
+    @media (min-width: 800px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 1.25rem; transition: border-color 0.15s;
+    }
+    .card:hover { border-color: #30363d; }
+    .card h3 { font-size: 1.05rem; margin-bottom: 0.4rem; }
+    .card p { color: var(--muted); font-size: 0.92rem; }
+    .icon { font-size: 1.3rem; margin-bottom: 0.5rem; }
+
+    .panel {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden;
+    }
+    .panel-h {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.9rem 1.1rem; border-bottom: 1px solid var(--border); background: var(--panel2);
+    }
+    .panel-h h3 { font-size: 0.95rem; }
+    .panel-b { padding: 1.1rem; }
+
+    textarea, input, select {
+      width: 100%; background: #0b0f14; border: 1px solid var(--border);
+      color: var(--text); border-radius: 8px; padding: 0.75rem;
+      font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem;
+    }
+    textarea { min-height: 140px; resize: vertical; }
+    .row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
+    .split { display: grid; gap: 1rem; }
+    @media (min-width: 900px) { .split { grid-template-columns: 1fr 1fr; } }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 500; }
+    td code { color: var(--cyan); }
+
+    .arch {
+      display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      margin-top: 1rem;
+    }
+    .arch-step {
+      background: #0b0f14; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.9rem; text-align: center; font-size: 0.85rem;
+    }
+    .arch-step strong { display: block; color: var(--accent); margin-bottom: 0.25rem; }
+
+    .tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .tab {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      padding: 0.4rem 0.75rem; border-radius: 999px; cursor: pointer; font-size: 0.82rem;
+    }
+    .tab.active { color: var(--text); border-color: var(--cyan); background: rgba(88,166,255,0.08); }
+
+    .status-bar {
+      display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.8rem; color: var(--muted);
+      margin-top: 0.75rem;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      background: var(--panel2); border: 1px solid var(--border);
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+    }
+    .ok { color: var(--accent); }
+    .warn { color: var(--orange); }
+    .err { color: var(--red); }
+
+    footer {
+      border-top: 1px solid var(--border); margin-top: 2rem;
+      padding: 2rem 1.5rem; text-align: center; color: var(--muted); font-size: 0.9rem;
+    }
+
+    .toast {
+      position: fixed; bottom: 1.25rem; right: 1.25rem; z-index: 100;
+      background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+      padding: 0.75rem 1rem; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand">git<span>snap</span>-cli</div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#playground">Playground</a>
+      <a href="#api">API</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#codebase">Codebase</a>
+      <a href="#debug">Debug</a>
+    </div>
+    <a class="btn btn-primary" href="https://github.com/lakshyakurup/gitsnap-cli" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <div class="pill"><span class="dot"></span> Production API live · secret-safe by default</div>
+      <h1>Ship Git context to AI <em>without</em> shipping secrets.</h1>
+      <p class="lead">Gitsnap snapshots branch, status, diff, commits, and recent files into clean Markdown or JSON — with aggressive redaction for tokens, keys, JWTs, and high-entropy strings.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#playground">Open live playground</a>
+        <a class="btn" href="#api">API console</a>
+        <a class="btn" href="https://github.com/lakshyakurup/gitsnap-cli" target="_blank" rel="noopener">View source</a>
+      </div>
+      <div class="stats">
+        <div><strong id="stat-health">…</strong>API status</div>
+        <div><strong id="stat-snaps">—</strong>Stored snapshots</div>
+        <div><strong id="stat-region">—</strong>Region</div>
+        <div><strong>Node ≥18</strong>Runtime</div>
+      </div>
+    </div>
+    <div class="terminal">
+      <div class="terminal-bar">
+        <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
+        <span style="margin-left:0.5rem">~/repo · zsh</span>
+      </div>
+      <pre><span class="c-g">$</span> <span class="c-c">gitsnap</span> --diff --copy
+
+<span class="c-m">## Git Context Snapshot</span>
+<span class="c-c">**Branch:**</span> feature/auth-refactor
+
+<span class="c-m">### Status</span>
+ M src/auth.js
+?? src/utils/token.js
+
+<span class="c-m">### Diff</span>
++ const API_KEY = "<span class="c-p">[REDACTED]</span>";
++ const token = "<span class="c-p">[REDACTED]</span>";
+
+<span class="c-g">✓</span> Snapshot copied to clipboard.</pre>
+    </div>
+  </header>
+
+  <section id="features">
+    <h2 class="section-title">Built for serious AI workflows</h2>
+    <p class="section-sub">Not a toy dump of your repo — a production-minded pipeline from Git → sanitizer → formatter → clipboard / API.</p>
+    <div class="grid-3">
+      <div class="card"><div class="icon">🛡️</div><h3>Secret masking</h3><p>Provider keys, GitHub PATs, JWTs, PEM blocks, DB URLs, and entropy-based redaction before anything leaves your machine.</p></div>
+      <div class="card"><div class="icon">⚡</div><h3>AI-ready Markdown</h3><p>Structured sections for branch, status, recent files, diff, and commits — optimized for Copilot, Claude, Cursor, ChatGPT, Grok.</p></div>
+      <div class="card"><div class="icon">🔌</div><h3>JSON + HTTP API</h3><p>Machine-readable output for scripts/CI, plus a local Express backend that stores sanitized snapshots.</p></div>
+      <div class="card"><div class="icon">📋</div><h3>One-command copy</h3><p><code class="mono">--copy</code> uses pbcopy / clip / xclip so you paste straight into an assistant.</p></div>
+      <div class="card"><div class="icon">🧩</div><h3>Language-agnostic</h3><p>Works with JS, TS, Python, Go, Rust, Java… anything Git can see. No language SDKs required.</p></div>
+      <div class="card"><div class="icon">🔬</div><h3>Observable backend</h3><p>Health, debug, request log, storage mode, and live sanitizer endpoints for this site.</p></div>
+    </div>
+  </section>
+
+  <section id="playground">
+    <h2 class="section-title">Live sanitizer & formatter</h2>
+    <p class="section-sub">Paste dirty Git context. Watch secrets die. Get Markdown ready for an AI prompt.</p>
+    <div class="split">
+      <div class="panel">
+        <div class="panel-h"><h3>Input</h3>
+          <div class="row" style="margin:0">
+            <button class="btn" id="btn-sample" type="button">Load sample leak</button>
+            <button class="btn btn-primary" id="btn-sanitize" type="button">Sanitize</button>
+          </div>
+        </div>
+        <div class="panel-b">
+          <textarea id="input-text" placeholder="Paste status / diff / env lines here…">API_KEY=sk-proj-EXAMPLE_SECRET_DO_NOT_USE
+GITHUB_TOKEN=ghp_abcdefghijklmnopqrstuvwxyz123456
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.aaa.bbb
+DATABASE_URL=postgres://user:supersecret@db.internal:5432/app</textarea>
+          <div class="status-bar" id="sanitize-meta"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><h3>Output</h3>
+          <button class="btn" id="btn-copy-out" type="button">Copy</button>
+        </div>
+        <div class="panel-b">
+          <textarea id="output-text" readonly placeholder="Redacted output appears here…"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="api">
+    <h2 class="section-title">API console</h2>
+    <p class="section-sub">Hit the real production backend from this page. Store snapshots, list them, inspect health.</p>
+    <div class="panel">
+      <div class="panel-h">
+        <div class="tabs">
+          <button class="tab active" data-action="health">GET /health</button>
+          <button class="tab" data-action="list">GET /api/snapshots</button>
+          <button class="tab" data-action="meta">GET /api/meta</button>
+          <button class="tab" data-action="demo">POST /api/demo/sample</button>
+          <button class="tab" data-action="post">POST /api/snapshots</button>
+        </div>
+        <button class="btn btn-primary" id="btn-run-api" type="button">Run</button>
+      </div>
+      <div class="panel-b">
+        <pre id="api-out" class="mono" style="background:#0b0f14;border:1px solid var(--border);border-radius:8px;padding:1rem;min-height:180px;overflow:auto;font-size:0.82rem;white-space:pre-wrap;">Ready.</pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="architecture">
+    <h2 class="section-title">Architecture & data flow</h2>
+    <p class="section-sub">Same pipeline the CLI uses — mirrored on the server for demos and uploads.</p>
+    <div class="arch">
+      <div class="arch-step"><strong>1. Git</strong>branch · status · diff · log</div>
+      <div class="arch-step"><strong>2. CLI</strong>flags · limits · context</div>
+      <div class="arch-step"><strong>3. Sanitizer</strong>tokens · entropy · PEM</div>
+      <div class="arch-step"><strong>4. Format</strong>Markdown / JSON</div>
+      <div class="arch-step"><strong>5. Output</strong>stdout · clipboard · API</div>
+    </div>
+    <div class="panel" style="margin-top:1.25rem">
+      <div class="panel-h"><h3>CLI flags</h3></div>
+      <div class="panel-b" style="overflow-x:auto">
+        <table id="flags-table">
+          <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="codebase">
+    <h2 class="section-title">Codebase map</h2>
+    <p class="section-sub">Core modules that power the published <code class="mono">gitsnap</code> binary and this API.</p>
+    <div class="panel">
+      <div class="panel-b" style="overflow-x:auto">
+        <table id="modules-table">
+          <thead><tr><th>File</th><th>Responsibility</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="debug">
+    <h2 class="section-title">Runtime debug</h2>
+    <p class="section-sub">Live process metadata from the Vercel function serving this site.</p>
+    <div class="panel">
+      <div class="panel-h">
+        <h3>/api/debug</h3>
+        <button class="btn" id="btn-debug" type="button">Refresh</button>
+      </div>
+      <div class="panel-b">
+        <pre id="debug-out" class="mono" style="background:#0b0f14;border:1px solid var(--border);border-radius:8px;padding:1rem;min-height:140px;overflow:auto;font-size:0.82rem;white-space:pre-wrap;">Loading…</pre>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>Gitsnap CLI</strong> · MIT · <a href="https://github.com/lakshyakurup/gitsnap-cli">github.com/lakshyakurup/gitsnap-cli</a></p>
+    <p style="margin-top:0.4rem">Never paste unreviewed diffs. Masking is best-effort, not a guarantee.</p>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const toast = (msg) => {
+      const el = $('#toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 2200);
+    };
+
+    let apiAction = 'health';
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, {
+        headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+        ...opts,
+      });
+      const text = await res.text();
+      let body;
+      try { body = JSON.parse(text); } catch { body = text; }
+      return { ok: res.ok, status: res.status, body };
+    }
+
+    async function refreshHealth() {
+      try {
+        const { body } = await api('/health');
+        $('#stat-health').textContent = body.status === 'ok' ? 'Online' : 'Degraded';
+        $('#stat-health').className = body.status === 'ok' ? 'ok' : 'warn';
+        $('#stat-snaps').textContent = body.snapshots ?? '—';
+        $('#stat-region').textContent = body.region || 'local';
+      } catch {
+        $('#stat-health').textContent = 'Down';
+        $('#stat-health').className = 'err';
+      }
+    }
+
+    async function loadMeta() {
+      try {
+        const { body } = await api('/api/meta');
+        const ft = $('#flags-table tbody');
+        ft.innerHTML = (body.flags || []).map(f =>
+          `<tr><td><code>${f.flag}</code></td><td>${f.default}</td><td>${f.desc}</td></tr>`
+        ).join('');
+        const mt = $('#modules-table tbody');
+        mt.innerHTML = (body.modules || []).map(m =>
+          `<tr><td><code>${m.file}</code></td><td>${m.role}</td></tr>`
+        ).join('');
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    $('#btn-sanitize').onclick = async () => {
+      const text = $('#input-text').value;
+      const { body } = await api('/api/sanitize', { method: 'POST', body: JSON.stringify({ text }) });
+      $('#output-text').value = body.cleaned || '';
+      $('#sanitize-meta').innerHTML =
+        `<span class="badge">len ${body.originalLength} → ${body.cleanedLength}</span>` +
+        `<span class="badge">redactions <strong class="ok">${body.redactions}</strong></span>`;
+    };
+
+    $('#btn-sample').onclick = async () => {
+      const { body } = await api('/api/demo/sample', { method: 'POST', body: '{}' });
+      $('#input-text').value = body.raw?.diff || '';
+      $('#output-text').value = body.sanitized?.diff || '';
+      toast('Loaded sample with intentional secrets');
+    };
+
+    $('#btn-copy-out').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText($('#output-text').value);
+        toast('Copied');
+      } catch { toast('Copy failed'); }
+    };
+
+    document.querySelectorAll('.tab').forEach((tab) => {
+      tab.onclick = () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        apiAction = tab.dataset.action;
+      };
+    });
+
+    $('#btn-run-api').onclick = async () => {
+      const out = $('#api-out');
+      out.textContent = 'Running…';
+      try {
+        let result;
+        if (apiAction === 'health') result = await api('/health');
+        else if (apiAction === 'list') result = await api('/api/snapshots');
+        else if (apiAction === 'meta') result = await api('/api/meta');
+        else if (apiAction === 'demo') result = await api('/api/demo/sample', { method: 'POST', body: '{}' });
+        else if (apiAction === 'post') {
+          result = await api('/api/snapshots', {
+            method: 'POST',
+            body: JSON.stringify({
+              branch: 'demo/from-website',
+              status: ' M public/index.html',
+              commitLog: 'web - Gitsnap Site: API console post',
+              source: 'website',
+            }),
+          });
+        }
+        out.textContent = JSON.stringify({ status: result.status, body: result.body }, null, 2);
+        refreshHealth();
+      } catch (e) {
+        out.textContent = String(e);
+      }
+    };
+
+    $('#btn-debug').onclick = async () => {
+      const { body } = await api('/api/debug');
+      $('#debug-out').textContent = JSON.stringify(body, null, 2);
+    };
+
+    refreshHealth();
+    loadMeta();
+    $('#btn-debug').click();
+  </script>
+</body>
+</html>
