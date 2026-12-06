@@ -7,254 +7,711 @@
   <meta name="description" content="Gitsnap captures Git branch, status, diff, commits and recent files into clean Markdown or JSON with aggressive secret masking. Built for Copilot, ChatGPT, Claude, Cursor, and Grok." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #07090d;
-      --bg2: #0d1117;
-      --panel: #11161d;
-      --panel2: #161b22;
-      --border: #21262d;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #3fb950;
-      --cyan: #58a6ff;
-      --pink: #f778ba;
-      --orange: #d29922;
-      --red: #f85149;
-      --glow: rgba(63, 185, 80, 0.15);
+      --bg: #0a0a0b;
+      --bg-elevated: #111113;
+      --surface: rgba(22, 22, 24, 0.72);
+      --surface-solid: #161618;
+      --surface-2: #1c1c1f;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f5f5f7;
+      --text-secondary: #a1a1a6;
+      --text-tertiary: #6e6e73;
+      --accent: #f5f5f7;
+      --accent-inverse: #0a0a0b;
+      --nike: #ff3b30;
+      --ok: #30d158;
+      --warn: #ffd60a;
+      --err: #ff453a;
+      --cyan: #64d2ff;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --radius-pill: 999px;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+      --container: 1120px;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
     body {
-      font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-family: var(--font);
       background: var(--bg);
       color: var(--text);
       line-height: 1.55;
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
-    code, pre, .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+
+    code, pre, .mono {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
     a { color: var(--cyan); text-decoration: none; }
     a:hover { text-decoration: underline; }
 
+    .container {
+      width: min(100% - 2rem, var(--container));
+      margin-inline: auto;
+    }
+
+    /* —— Nav (Apple frosted) —— */
     .nav {
-      position: sticky; top: 0; z-index: 50;
-      backdrop-filter: blur(12px);
-      background: rgba(7, 9, 13, 0.85);
+      position: sticky;
+      top: 0;
+      z-index: 100;
       border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0.85rem 1.5rem; gap: 1rem;
+      background: rgba(10, 10, 11, 0.72);
+      backdrop-filter: blur(16px) saturate(1.2);
+      -webkit-backdrop-filter: blur(16px) saturate(1.2);
     }
-    .brand { font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; }
-    .brand span { color: var(--accent); }
-    .nav-links { display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.9rem; }
-    .nav-links a { color: var(--muted); }
-    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .nav-inner {
+      width: min(100% - 2rem, var(--container));
+      margin-inline: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 56px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand span { color: var(--nike); }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.15rem;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 0.4rem 0.65rem;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: color 0.15s, background 0.15s;
+    }
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      outline: none;
+    }
+    .nav-actions { display: flex; align-items: center; gap: 0.5rem; }
+    .menu-toggle {
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.45rem 0.7rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .menu-toggle:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+    @media (max-width: 860px) {
+      .menu-toggle { display: inline-flex; }
+      .nav-links {
+        display: none;
+        position: absolute;
+        left: 1rem; right: 1rem; top: 60px;
+        flex-direction: column;
+        align-items: stretch;
+        background: var(--surface-solid);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 0.5rem;
+        box-shadow: var(--shadow);
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 0.7rem 0.85rem; }
+    }
+
+    /* —— Buttons —— */
     .btn {
-      display: inline-flex; align-items: center; gap: 0.4rem;
-      border: 1px solid var(--border); background: var(--panel2);
-      color: var(--text); padding: 0.55rem 1rem; border-radius: 8px;
-      font-weight: 600; font-size: 0.9rem; cursor: pointer;
-      transition: 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 0.65rem 1.1rem;
+      border-radius: var(--radius-pill);
+      font-family: var(--font);
+      font-weight: 600;
+      font-size: 0.88rem;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+      text-decoration: none;
     }
-    .btn:hover { border-color: var(--cyan); text-decoration: none; }
+    .btn:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+    .btn:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    .btn:active { transform: translateY(0); }
     .btn-primary {
-      background: linear-gradient(135deg, #238636, #2ea043);
-      border-color: #3fb950; color: #fff;
+      background: var(--text);
+      color: var(--accent-inverse);
+      border-color: transparent;
     }
-    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:hover {
+      background: #fff;
+      box-shadow: 0 8px 28px rgba(255, 255, 255, 0.12);
+    }
+    .btn-nike {
+      background: var(--nike);
+      color: #fff;
+      border-color: transparent;
+    }
+    .btn-nike:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 10px 30px rgba(255, 59, 48, 0.28);
+    }
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
 
+    /* —— Hero —— */
     .hero {
-      max-width: 1100px; margin: 0 auto; padding: 4rem 1.5rem 2rem;
-      display: grid; gap: 2rem;
+      padding: 4.5rem 0 3rem;
+      display: grid;
+      gap: 2.5rem;
     }
-    @media (min-width: 900px) {
-      .hero { grid-template-columns: 1.15fr 0.85fr; align-items: center; }
+    @media (min-width: 960px) {
+      .hero {
+        grid-template-columns: 1.1fr 0.9fr;
+        align-items: center;
+        padding: 5.5rem 0 3.5rem;
+      }
     }
-    .pill {
-      display: inline-flex; gap: 0.5rem; align-items: center;
-      border: 1px solid var(--border); background: var(--panel);
-      padding: 0.35rem 0.75rem; border-radius: 999px;
-      color: var(--muted); font-size: 0.8rem; margin-bottom: 1rem;
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 1.1rem;
     }
-    .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+    .eyebrow .pulse {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 0 0 rgba(48, 209, 88, 0.5);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(48, 209, 88, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(48, 209, 88, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(48, 209, 88, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .eyebrow .pulse { animation: none; }
+    }
     h1 {
-      font-size: clamp(2.2rem, 5vw, 3.4rem);
-      line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 1rem;
+      font-size: clamp(2.4rem, 5.5vw, 3.75rem);
+      line-height: 1.02;
+      letter-spacing: -0.045em;
+      font-weight: 800;
+      margin-bottom: 1.1rem;
+      max-width: 12ch;
     }
-    h1 em { font-style: normal; color: var(--accent); }
-    .lead { color: var(--muted); font-size: 1.15rem; max-width: 36rem; margin-bottom: 1.5rem; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem; }
-    .stats { display: flex; flex-wrap: wrap; gap: 1.25rem; color: var(--muted); font-size: 0.9rem; }
-    .stats strong { color: var(--text); display: block; font-size: 1.2rem; }
+    h1 em {
+      font-style: normal;
+      color: var(--nike);
+    }
+    .lead {
+      color: var(--text-secondary);
+      font-size: 1.125rem;
+      line-height: 1.55;
+      max-width: 34rem;
+      margin-bottom: 1.75rem;
+      font-weight: 400;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-bottom: 1.75rem;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    @media (max-width: 640px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+    .metric {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 0.9rem;
+      background: var(--surface-solid);
+    }
+    .metric strong {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 0.15rem;
+    }
+    .metric span {
+      color: var(--text-tertiary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .err { color: var(--err); }
 
-    /* SaaS logo cloud */
-    .logos {
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      background: linear-gradient(180deg, rgba(13,17,23,0.6), rgba(7,9,13,0.9));
-      padding: 2rem 1.5rem 2.25rem;
-    }
-    .logos-inner { max-width: 1100px; margin: 0 auto; text-align: center; }
-    .logos-label {
-      font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase;
-      color: var(--muted); margin-bottom: 1.35rem; font-weight: 500;
-    }
-    .logo-row {
-      display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
-      gap: 1.75rem 2.5rem;
-    }
-    .logo-item {
-      display: inline-flex; align-items: center; gap: 0.55rem;
-      color: #6e7681; font-weight: 600; font-size: 1.05rem;
-      letter-spacing: -0.02em; user-select: none;
-      transition: color 0.2s, transform 0.2s, filter 0.2s;
-      filter: grayscale(1) opacity(0.75);
-    }
-    .logo-item:hover {
-      color: var(--text); filter: none; transform: translateY(-1px);
-    }
-    .logo-item svg { width: 22px; height: 22px; flex-shrink: 0; }
-    .logo-item .word { font-size: 1.05rem; }
-
+    /* Terminal */
     .terminal {
-      background: #0b0f14; border: 1px solid var(--border); border-radius: 14px;
-      overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.45), 0 0 0 1px rgba(63,185,80,0.08);
+      background: #0d0d0f;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
     }
     .terminal-bar {
-      display: flex; align-items: center; gap: 0.4rem;
-      padding: 0.7rem 1rem; background: var(--panel2); border-bottom: 1px solid var(--border);
-      color: var(--muted); font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-tertiary);
+      font-size: 0.78rem;
+      font-weight: 500;
     }
-    .dot-r, .dot-y, .dot-g { width: 10px; height: 10px; border-radius: 50%; }
-    .dot-r { background: #ff5f56; } .dot-y { background: #ffbd2e; } .dot-g { background: #27c93f; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
     .terminal pre {
-      padding: 1.1rem 1.2rem; font-size: 0.82rem; line-height: 1.55;
-      overflow-x: auto; color: #c9d1d9; white-space: pre-wrap;
+      padding: 1.15rem 1.2rem;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      color: #d2d2d7;
+      white-space: pre-wrap;
+      overflow-x: auto;
     }
-    .c-g { color: var(--accent); } .c-c { color: var(--cyan); } .c-m { color: var(--muted); } .c-p { color: var(--pink); }
+    .c-g { color: var(--ok); }
+    .c-c { color: var(--cyan); }
+    .c-m { color: var(--text-tertiary); }
+    .c-p { color: var(--nike); }
 
-    section { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.5rem; }
-    .section-title { font-size: 1.6rem; margin-bottom: 0.4rem; letter-spacing: -0.02em; }
-    .section-sub { color: var(--muted); margin-bottom: 1.5rem; max-width: 40rem; }
+    /* Logo cloud */
+    .logos {
+      border-block: 1px solid var(--border);
+      padding: 2.25rem 0;
+      background: linear-gradient(180deg, rgba(17,17,19,0.5), transparent);
+    }
+    .logos-label {
+      text-align: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 1.4rem;
+    }
+    .logo-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 1.4rem 2.2rem;
+    }
+    .logo-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-tertiary);
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: -0.02em;
+      filter: grayscale(1) opacity(0.7);
+      transition: color 0.2s, filter 0.2s, transform 0.2s;
+      user-select: none;
+    }
+    .logo-item:hover {
+      color: var(--text);
+      filter: none;
+      transform: translateY(-1px);
+    }
+    .logo-item svg { width: 18px; height: 18px; }
 
-    .grid-3 { display: grid; gap: 1rem; }
-    @media (min-width: 800px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+    /* Sections */
+    section {
+      padding: 4.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-kicker {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--nike);
+      margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-size: clamp(1.7rem, 3vw, 2.35rem);
+      letter-spacing: -0.035em;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 0.65rem;
+      max-width: 18ch;
+    }
+    .section-sub {
+      color: var(--text-secondary);
+      max-width: 38rem;
+      margin-bottom: 2rem;
+      font-size: 1.02rem;
+    }
+
+    /* Feature grid */
+    .grid-3 {
+      display: grid;
+      gap: 1rem;
+    }
+    @media (min-width: 800px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
     .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-      padding: 1.25rem; transition: border-color 0.15s;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.3rem;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
     }
-    .card:hover { border-color: #30363d; }
-    .card h3 { font-size: 1.05rem; margin-bottom: 0.4rem; }
-    .card p { color: var(--muted); font-size: 0.92rem; }
-    .icon { font-size: 1.3rem; margin-bottom: 0.5rem; }
+    .card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+    }
+    .card-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: grid; place-items: center;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      margin-bottom: 0.9rem;
+      font-size: 1rem;
+    }
+    .card h3 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+    }
+    .card p {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
 
+    /* Panels / playground */
     .panel {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 18px;
       overflow: hidden;
     }
     .panel-h {
-      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-      padding: 0.9rem 1.1rem; border-bottom: 1px solid var(--border); background: var(--panel2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.95rem 1.1rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
     }
-    .panel-h h3 { font-size: 0.95rem; }
+    .panel-h h3 {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
     .panel-b { padding: 1.1rem; }
+    .split {
+      display: grid;
+      gap: 1rem;
+    }
+    @media (min-width: 900px) {
+      .split { grid-template-columns: 1fr 1fr; }
+    }
 
     textarea, input, select {
-      width: 100%; background: #0b0f14; border: 1px solid var(--border);
-      color: var(--text); border-radius: 8px; padding: 0.75rem;
-      font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem;
+      width: 100%;
+      background: #0d0d0f;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.55;
     }
-    textarea { min-height: 140px; resize: vertical; }
-    .row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
-    .split { display: grid; gap: 1rem; }
-    @media (min-width: 900px) { .split { grid-template-columns: 1fr 1fr; } }
-
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { text-align: left; padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
-    th { color: var(--muted); font-weight: 500; }
-    td code { color: var(--cyan); }
-
-    .arch {
-      display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      margin-top: 1rem;
+    textarea {
+      min-height: 180px;
+      resize: vertical;
     }
-    .arch-step {
-      background: #0b0f14; border: 1px solid var(--border); border-radius: 10px;
-      padding: 0.9rem; text-align: center; font-size: 0.85rem;
+    textarea:focus, input:focus, select:focus {
+      outline: none;
+      border-color: rgba(100, 210, 255, 0.45);
+      box-shadow: 0 0 0 3px rgba(100, 210, 255, 0.12);
     }
-    .arch-step strong { display: block; color: var(--accent); margin-bottom: 0.25rem; }
-
-    .tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
-    .tab {
-      background: transparent; border: 1px solid var(--border); color: var(--muted);
-      padding: 0.4rem 0.75rem; border-radius: 999px; cursor: pointer; font-size: 0.82rem;
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
     }
-    .tab.active { color: var(--text); border-color: var(--cyan); background: rgba(88,166,255,0.08); }
 
     .status-bar {
-      display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.8rem; color: var(--muted);
-      margin-top: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.85rem;
     }
-    .badge {
-      display: inline-flex; align-items: center; gap: 0.3rem;
-      background: var(--panel2); border: 1px solid var(--border);
-      padding: 0.2rem 0.55rem; border-radius: 999px;
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+      border-radius: var(--radius-pill);
+      padding: 0.28rem 0.65rem;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
     }
-    .ok { color: var(--accent); }
-    .warn { color: var(--orange); }
-    .err { color: var(--red); }
 
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .tab {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-tertiary);
+      padding: 0.45rem 0.8rem;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: var(--mono);
+      transition: 0.15s ease;
+    }
+    .tab:hover { color: var(--text-secondary); border-color: var(--border-strong); }
+    .tab:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+    .tab.active {
+      color: var(--text);
+      border-color: rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.06);
+    }
+
+    /* Architecture */
+    .arch {
+      display: grid;
+      gap: 0.65rem;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      margin-bottom: 1.5rem;
+    }
+    .arch-step {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem 0.85rem;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+    .arch-step strong {
+      display: block;
+      color: var(--text);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+      color: var(--nike);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.8rem 0.6rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      color: var(--text-tertiary);
+      font-weight: 600;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    td code {
+      color: var(--cyan);
+      font-size: 0.82rem;
+    }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+    /* Footer */
     footer {
-      border-top: 1px solid var(--border); margin-top: 2rem;
-      padding: 2rem 1.5rem; text-align: center; color: var(--muted); font-size: 0.9rem;
+      padding: 3rem 0 3.5rem;
+    }
+    .footer-grid {
+      display: grid;
+      gap: 1.5rem;
+    }
+    @media (min-width: 700px) {
+      .footer-grid {
+        grid-template-columns: 1.4fr 1fr 1fr;
+      }
+    }
+    .footer-brand {
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+    .footer-brand span { color: var(--nike); }
+    footer p, footer li {
+      color: var(--text-tertiary);
+      font-size: 0.9rem;
+    }
+    footer ul { list-style: none; }
+    footer li { margin: 0.35rem 0; }
+    footer a { color: var(--text-secondary); }
+    footer a:hover { color: var(--text); }
+    .footer-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 0.75rem;
     }
 
     .toast {
-      position: fixed; bottom: 1.25rem; right: 1.25rem; z-index: 100;
-      background: var(--panel2); border: 1px solid var(--border); color: var(--text);
-      padding: 0.75rem 1rem; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 200;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 0.8rem 1.05rem;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow);
+      font-size: 0.88rem;
+      font-weight: 600;
       display: none;
+    }
+
+    .api-out {
+      background: #0d0d0f;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      min-height: 200px;
+      overflow: auto;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      color: #d2d2d7;
     }
   </style>
 </head>
 <body>
-  <nav class="nav">
-    <div class="brand">git<span>snap</span>-cli</div>
-    <div class="nav-links">
-      <a href="#features">Features</a>
-      <a href="#playground">Playground</a>
-      <a href="#api">API</a>
-      <a href="#architecture">Architecture</a>
-      <a href="#codebase">Codebase</a>
-      <a href="#debug">Debug</a>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="/">git<span>snap</span></a>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">Menu</button>
+      <nav class="nav-links" id="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#playground">Sanitizer</a>
+        <a href="#api">API</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#codebase">Codebase</a>
+        <a href="#debug">Debug</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-ghost" href="https://github.com/lakshyakurup/gitsnap-cli" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-primary" href="#playground">Try it</a>
+      </div>
     </div>
-    <a class="btn btn-primary" href="https://github.com/lakshyakurup/gitsnap-cli" target="_blank" rel="noopener">GitHub</a>
-  </nav>
+  </header>
 
-  <header class="hero">
-    <div>
-      <div class="pill"><span class="dot"></span> Production API live · secret-safe by default</div>
-      <h1>Ship Git context to AI <em>without</em> shipping secrets.</h1>
-      <p class="lead">Gitsnap snapshots branch, status, diff, commits, and recent files into clean Markdown or JSON — with aggressive redaction for tokens, keys, JWTs, and high-entropy strings.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#playground">Open live playground</a>
-        <a class="btn" href="#api">API console</a>
-        <a class="btn" href="https://github.com/lakshyakurup/gitsnap-cli" target="_blank" rel="noopener">View source</a>
+  <main>
+    <div class="container hero">
+      <div>
+        <div class="eyebrow"><span class="pulse" aria-hidden="true"></span> Production API live · secret-safe by default</div>
+        <h1>Ship Git context to AI <em>without</em> secrets.</h1>
+        <p class="lead">Snapshot branch, status, diff, commits, and recent files into clean Markdown or JSON — with aggressive redaction for tokens, keys, JWTs, and high-entropy strings.</p>
+        <div class="hero-actions">
+          <a class="btn btn-nike" href="#playground">Open playground</a>
+          <a class="btn" href="#api">API console</a>
+          <a class="btn btn-ghost" href="https://github.com/lakshyakurup/gitsnap-cli" target="_blank" rel="noopener">View source</a>
+        </div>
+        <div class="metrics" aria-label="Runtime status">
+          <div class="metric"><strong id="stat-health">…</strong><span>API status</span></div>
+          <div class="metric"><strong id="stat-snaps">—</strong><span>Snapshots</span></div>
+          <div class="metric"><strong id="stat-region">—</strong><span>Region</span></div>
+          <div class="metric"><strong>18+</strong><span>Node</span></div>
+        </div>
       </div>
-      <div class="stats">
-        <div><strong id="stat-health">…</strong>API status</div>
-        <div><strong id="stat-snaps">—</strong>Stored snapshots</div>
-        <div><strong id="stat-region">—</strong>Region</div>
-        <div><strong>Node ≥18</strong>Runtime</div>
-      </div>
-    </div>
-    <div class="terminal">
-      <div class="terminal-bar">
-        <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
-        <span style="margin-left:0.5rem">~/repo · zsh</span>
-      </div>
-      <pre><span class="c-g">$</span> <span class="c-c">gitsnap</span> --diff --copy
+      <div class="terminal" aria-label="CLI preview">
+        <div class="terminal-bar">
+          <span class="dot dot-r" aria-hidden="true"></span>
+          <span class="dot dot-y" aria-hidden="true"></span>
+          <span class="dot dot-g" aria-hidden="true"></span>
+          <span style="margin-left:0.45rem">~/repo · zsh</span>
+        </div>
+        <pre><span class="c-g">$</span> <span class="c-c">gitsnap</span> --diff --copy
 
 <span class="c-m">## Git Context Snapshot</span>
 <span class="c-c">**Branch:**</span> feature/auth-refactor
@@ -268,171 +725,189 @@
 + const token = "<span class="c-p">[REDACTED]</span>";
 
 <span class="c-g">✓</span> Snapshot copied to clipboard.</pre>
-    </div>
-  </header>
-
-  <!-- Classic SaaS logo cloud -->
-  <div class="logos">
-    <div class="logos-inner">
-      <p class="logos-label">Paste clean context into the tools you already use</p>
-      <div class="logo-row">
-        <span class="logo-item" title="GitHub">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.2 0 4.6-2.9 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3z"/></svg>
-          <span class="word">GitHub</span>
-        </span>
-        <span class="logo-item" title="VS Code">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 2.1 9.9 9.2 5.4 5.8 3 6.9l5.3 5.1L3 17.1l2.4 1.1 4.5-3.4 7.7 7.1L21 20.3V3.7L17.6 2.1zm0 4.3v11.2l-5.2-4.8 5.2-6.4z"/></svg>
-          <span class="word">VS Code</span>
-        </span>
-        <span class="logo-item" title="Copilot">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7v1.2A4.5 4.5 0 0 0 4 14.5V17a3 3 0 0 0 3 3h1.2A4.5 4.5 0 0 0 12 22a4.5 4.5 0 0 0 3.8-2H17a3 3 0 0 0 3-3v-2.5a4.5 4.5 0 0 0-1-2.8V9a7 7 0 0 0-7-7zm-3.5 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm7 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
-          <span class="word">Copilot</span>
-        </span>
-        <span class="logo-item" title="Cursor">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3.5 19.5 12 4 20.5V14l8-2-8-2V3.5z"/></svg>
-          <span class="word">Cursor</span>
-        </span>
-        <span class="logo-item" title="ChatGPT">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.3 10.5a5.4 5.4 0 0 0-.5-5.1 5.5 5.5 0 0 0-5.9-2.3A5.5 5.5 0 0 0 6.5 1.6 5.4 5.4 0 0 0 2 5.9a5.5 5.5 0 0 0 .7 6.6 5.4 5.4 0 0 0 .5 5.1 5.5 5.5 0 0 0 5.9 2.3 5.5 5.5 0 0 0 9.4 1.5 5.4 5.4 0 0 0 4.5-4.3 5.5 5.5 0 0 0-.7-6.6zM12 19.3a4 4 0 0 1-2.6-.9l.1-.1 3.5-2v-.3H9.3v-1.2l5.2-3 .2.1v5.7A4 4 0 0 1 12 19.3zm6.7-2.6-.1.1-3.5-2v-3.8l1.4.8a.2.2 0 0 1 .1.2v4.7zm.9-7.4-1.3.7-3.1-1.8V4.8l.1-.1a4 4 0 0 1 4.3 4.6zm-12.2.9 1.3-.7 3.1 1.8v3.6l-1.3.7-3.1-1.8V10.2zm-1-1.2v-4.7a.2.2 0 0 1 .1-.2l1.4-.8v5.4L6.4 10zm2.6-6.7.1.1v3.5L8.1 8 6.7 7.2v-.1A4 4 0 0 1 9 3.2zm7.9 2.6L15.4 5l-3.1 1.8v3.6l3.1-1.8 1.4-.8V5.8zM9.8 13.3l2.2 1.3v-2.6l-2.2 1.3z"/></svg>
-          <span class="word">ChatGPT</span>
-        </span>
-        <span class="logo-item" title="Claude">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.4 2.2 9.8 9.1H3.6l-.3.9h6.1l-2.3 6.2h.9l2.3-6.2h6.2l.3-.9h-6.1l2.6-6.9h-.9zm5.7 8.4-1.7 4.6h5.1l.3-.9h-4.2l1.4-3.7h-.9z"/></svg>
-          <span class="word">Claude</span>
-        </span>
-        <span class="logo-item" title="Grok">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 4h4.2l4.3 7.2L16.2 4H21l-6.4 9.4L21 20h-4.3l-4.5-7.4L7.5 20H3l6.3-9.4L3 4z"/></svg>
-          <span class="word">Grok</span>
-        </span>
-        <span class="logo-item" title="Vercel">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 19h20L12 3z"/></svg>
-          <span class="word">Vercel</span>
-        </span>
-        <span class="logo-item" title="Node.js">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 3.5 6.8v10.4L12 22l8.5-4.8V6.8L12 2zm0 1.7 6.8 3.9v7.8L12 19.3l-6.8-3.9V7.6L12 3.7zm-.2 3.5v9.1h1.5V8.8c1.4.1 2.4.7 2.4 2.1 0 1.5-1 2.2-2.6 2.2h-.5v1.4h.6c2.3 0 4-1.2 4-3.6 0-2.3-1.6-3.5-4-3.6h-1.4z"/></svg>
-          <span class="word">Node.js</span>
-        </span>
       </div>
     </div>
-  </div>
 
-  <section id="features">
-    <h2 class="section-title">Built for serious AI workflows</h2>
-    <p class="section-sub">Not a toy dump of your repo — a production-minded pipeline from Git → sanitizer → formatter → clipboard / API.</p>
-    <div class="grid-3">
-      <div class="card"><div class="icon">🛡️</div><h3>Secret masking</h3><p>Provider keys, GitHub PATs, JWTs, PEM blocks, DB URLs, and entropy-based redaction before anything leaves your machine.</p></div>
-      <div class="card"><div class="icon">⚡</div><h3>AI-ready Markdown</h3><p>Structured sections for branch, status, recent files, diff, and commits — optimized for Copilot, Claude, Cursor, ChatGPT, Grok.</p></div>
-      <div class="card"><div class="icon">🔌</div><h3>JSON + HTTP API</h3><p>Machine-readable output for scripts/CI, plus a local Express backend that stores sanitized snapshots.</p></div>
-      <div class="card"><div class="icon">📋</div><h3>One-command copy</h3><p><code class="mono">--copy</code> uses pbcopy / clip / xclip so you paste straight into an assistant.</p></div>
-      <div class="card"><div class="icon">🧩</div><h3>Language-agnostic</h3><p>Works with JS, TS, Python, Go, Rust, Java… anything Git can see. No language SDKs required.</p></div>
-      <div class="card"><div class="icon">🔬</div><h3>Observable backend</h3><p>Health, debug, request log, storage mode, and live sanitizer endpoints for this site.</p></div>
-    </div>
-  </section>
-
-  <section id="playground">
-    <h2 class="section-title">Live sanitizer &amp; formatter</h2>
-    <p class="section-sub">Paste dirty Git context. Watch secrets die. Get Markdown ready for an AI prompt.</p>
-    <div class="split">
-      <div class="panel">
-        <div class="panel-h"><h3>Input</h3>
-          <div class="row" style="margin:0">
-            <button class="btn" id="btn-sample" type="button">Load sample leak</button>
-            <button class="btn btn-primary" id="btn-sanitize" type="button">Sanitize</button>
-          </div>
+    <div class="logos">
+      <div class="container">
+        <p class="logos-label">Paste clean context into the tools you already use</p>
+        <div class="logo-row">
+          <span class="logo-item">GitHub</span>
+          <span class="logo-item">VS Code</span>
+          <span class="logo-item">Copilot</span>
+          <span class="logo-item">Cursor</span>
+          <span class="logo-item">ChatGPT</span>
+          <span class="logo-item">Claude</span>
+          <span class="logo-item">Grok</span>
+          <span class="logo-item">Vercel</span>
+          <span class="logo-item">Node.js</span>
         </div>
-        <div class="panel-b">
-          <textarea id="input-text" placeholder="Paste status / diff / env lines here…">API_KEY=sk-proj-EXAMPLE_SECRET_DO_NOT_USE
+      </div>
+    </div>
+
+    <section id="features">
+      <div class="container">
+        <p class="section-kicker">Capabilities</p>
+        <h2 class="section-title">Built for serious AI workflows</h2>
+        <p class="section-sub">Not a toy dump of your repo — a production pipeline from Git → sanitizer → formatter → clipboard / API.</p>
+        <div class="grid-3">
+          <article class="card"><div class="card-icon" aria-hidden="true">🛡️</div><h3>Secret masking</h3><p>Provider keys, GitHub PATs, JWTs, PEM blocks, DB URLs, and entropy-based redaction before anything leaves your machine.</p></article>
+          <article class="card"><div class="card-icon" aria-hidden="true">⚡</div><h3>AI-ready Markdown</h3><p>Structured sections for branch, status, recent files, diff, and commits — optimized for Copilot, Claude, Cursor, ChatGPT, Grok.</p></article>
+          <article class="card"><div class="card-icon" aria-hidden="true">🔌</div><h3>JSON + HTTP API</h3><p>Machine-readable output for scripts/CI, plus a local Express backend that stores sanitized snapshots.</p></article>
+          <article class="card"><div class="card-icon" aria-hidden="true">📋</div><h3>One-command copy</h3><p><code class="mono">--copy</code> uses pbcopy / clip / xclip so you paste straight into an assistant.</p></article>
+          <article class="card"><div class="card-icon" aria-hidden="true">🧩</div><h3>Language-agnostic</h3><p>Works with JS, TS, Python, Go, Rust, Java — anything Git can see. No language SDKs required.</p></article>
+          <article class="card"><div class="card-icon" aria-hidden="true">🔬</div><h3>Observable backend</h3><p>Health, debug, request log, storage mode, and live sanitizer endpoints for this site.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="playground">
+      <div class="container">
+        <p class="section-kicker">Interactive</p>
+        <h2 class="section-title">Live sanitizer &amp; formatter</h2>
+        <p class="section-sub">Paste dirty Git context. Watch secrets die. Get Markdown ready for an AI prompt.</p>
+        <div class="split">
+          <div class="panel">
+            <div class="panel-h">
+              <h3>Input</h3>
+              <div class="row">
+                <button class="btn btn-ghost" id="btn-sample" type="button">Load sample leak</button>
+                <button class="btn btn-nike" id="btn-sanitize" type="button">Sanitize</button>
+              </div>
+            </div>
+            <div class="panel-b">
+              <label class="visually-hidden" for="input-text" style="position:absolute;left:-9999px">Input text</label>
+              <textarea id="input-text" placeholder="Paste status / diff / env lines here…">API_KEY=sk-proj-EXAMPLE_SECRET_DO_NOT_USE
 GITHUB_TOKEN=ghp_abcdefghijklmnopqrstuvwxyz123456
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.aaa.bbb
 DATABASE_URL=postgres://user:supersecret@db.internal:5432/app</textarea>
-          <div class="status-bar" id="sanitize-meta"></div>
+              <div class="status-bar" id="sanitize-meta" aria-live="polite"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-h">
+              <h3>Output</h3>
+              <button class="btn" id="btn-copy-out" type="button" aria-label="Copy sanitized output">Copy</button>
+            </div>
+            <div class="panel-b">
+              <label class="visually-hidden" for="output-text" style="position:absolute;left:-9999px">Output text</label>
+              <textarea id="output-text" readonly placeholder="Redacted output appears here…"></textarea>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="panel">
-        <div class="panel-h"><h3>Output</h3>
-          <button class="btn" id="btn-copy-out" type="button">Copy</button>
+    </section>
+
+    <section id="api">
+      <div class="container">
+        <p class="section-kicker">Backend</p>
+        <h2 class="section-title">API console</h2>
+        <p class="section-sub">Hit the real production backend from this page. Store snapshots, list them, inspect health.</p>
+        <div class="panel">
+          <div class="panel-h">
+            <div class="tabs" role="tablist" aria-label="API endpoints">
+              <button class="tab active" type="button" data-action="health" role="tab" aria-selected="true">GET /health</button>
+              <button class="tab" type="button" data-action="list" role="tab" aria-selected="false">GET /api/snapshots</button>
+              <button class="tab" type="button" data-action="meta" role="tab" aria-selected="false">GET /api/meta</button>
+              <button class="tab" type="button" data-action="demo" role="tab" aria-selected="false">POST /api/demo/sample</button>
+              <button class="tab" type="button" data-action="post" role="tab" aria-selected="false">POST /api/snapshots</button>
+            </div>
+            <button class="btn btn-primary" id="btn-run-api" type="button">Run</button>
+          </div>
+          <div class="panel-b">
+            <pre id="api-out" class="api-out mono" aria-live="polite">Ready.</pre>
+          </div>
         </div>
-        <div class="panel-b">
-          <textarea id="output-text" readonly placeholder="Redacted output appears here…"></textarea>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="container">
+        <p class="section-kicker">System</p>
+        <h2 class="section-title">Architecture &amp; data flow</h2>
+        <p class="section-sub">Same pipeline the CLI uses — mirrored on the server for demos and uploads.</p>
+        <div class="arch">
+          <div class="arch-step"><strong>01 Git</strong>branch · status · diff · log</div>
+          <div class="arch-step"><strong>02 CLI</strong>flags · limits · context</div>
+          <div class="arch-step"><strong>03 Sanitizer</strong>tokens · entropy · PEM</div>
+          <div class="arch-step"><strong>04 Format</strong>Markdown / JSON</div>
+          <div class="arch-step"><strong>05 Output</strong>stdout · clipboard · API</div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h3>CLI flags</h3></div>
+          <div class="panel-b table-wrap">
+            <table id="flags-table">
+              <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="api">
-    <h2 class="section-title">API console</h2>
-    <p class="section-sub">Hit the real production backend from this page. Store snapshots, list them, inspect health.</p>
-    <div class="panel">
-      <div class="panel-h">
-        <div class="tabs">
-          <button class="tab active" data-action="health">GET /health</button>
-          <button class="tab" data-action="list">GET /api/snapshots</button>
-          <button class="tab" data-action="meta">GET /api/meta</button>
-          <button class="tab" data-action="demo">POST /api/demo/sample</button>
-          <button class="tab" data-action="post">POST /api/snapshots</button>
+    <section id="codebase">
+      <div class="container">
+        <p class="section-kicker">Source</p>
+        <h2 class="section-title">Codebase map</h2>
+        <p class="section-sub">Core modules that power the published <code class="mono">gitsnap</code> binary and this API.</p>
+        <div class="panel">
+          <div class="panel-b table-wrap">
+            <table id="modules-table">
+              <thead><tr><th>File</th><th>Responsibility</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
         </div>
-        <button class="btn btn-primary" id="btn-run-api" type="button">Run</button>
       </div>
-      <div class="panel-b">
-        <pre id="api-out" class="mono" style="background:#0b0f14;border:1px solid var(--border);border-radius:8px;padding:1rem;min-height:180px;overflow:auto;font-size:0.82rem;white-space:pre-wrap;">Ready.</pre>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="architecture">
-    <h2 class="section-title">Architecture &amp; data flow</h2>
-    <p class="section-sub">Same pipeline the CLI uses — mirrored on the server for demos and uploads.</p>
-    <div class="arch">
-      <div class="arch-step"><strong>1. Git</strong>branch · status · diff · log</div>
-      <div class="arch-step"><strong>2. CLI</strong>flags · limits · context</div>
-      <div class="arch-step"><strong>3. Sanitizer</strong>tokens · entropy · PEM</div>
-      <div class="arch-step"><strong>4. Format</strong>Markdown / JSON</div>
-      <div class="arch-step"><strong>5. Output</strong>stdout · clipboard · API</div>
-    </div>
-    <div class="panel" style="margin-top:1.25rem">
-      <div class="panel-h"><h3>CLI flags</h3></div>
-      <div class="panel-b" style="overflow-x:auto">
-        <table id="flags-table">
-          <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
-          <tbody></tbody>
-        </table>
+    <section id="debug">
+      <div class="container">
+        <p class="section-kicker">Observability</p>
+        <h2 class="section-title">Runtime debug</h2>
+        <p class="section-sub">Live process metadata from the Vercel function serving this site.</p>
+        <div class="panel">
+          <div class="panel-h">
+            <h3>/api/debug</h3>
+            <button class="btn" id="btn-debug" type="button">Refresh</button>
+          </div>
+          <div class="panel-b">
+            <pre id="debug-out" class="api-out mono" aria-live="polite">Loading…</pre>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
-
-  <section id="codebase">
-    <h2 class="section-title">Codebase map</h2>
-    <p class="section-sub">Core modules that power the published <code class="mono">gitsnap</code> binary and this API.</p>
-    <div class="panel">
-      <div class="panel-b" style="overflow-x:auto">
-        <table id="modules-table">
-          <thead><tr><th>File</th><th>Responsibility</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="debug">
-    <h2 class="section-title">Runtime debug</h2>
-    <p class="section-sub">Live process metadata from the Vercel function serving this site.</p>
-    <div class="panel">
-      <div class="panel-h">
-        <h3>/api/debug</h3>
-        <button class="btn" id="btn-debug" type="button">Refresh</button>
-      </div>
-      <div class="panel-b">
-        <pre id="debug-out" class="mono" style="background:#0b0f14;border:1px solid var(--border);border-radius:8px;padding:1rem;min-height:140px;overflow:auto;font-size:0.82rem;white-space:pre-wrap;">Loading…</pre>
-      </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
   <footer>
-    <p><strong>Gitsnap CLI</strong> · MIT · <a href="https://github.com/lakshyakurup/gitsnap-cli">github.com/lakshyakurup/gitsnap-cli</a></p>
-    <p style="margin-top:0.4rem">Never paste unreviewed diffs. Masking is best-effort, not a guarantee.</p>
+    <div class="container footer-grid">
+      <div>
+        <div class="footer-brand">git<span>snap</span></div>
+        <p>Safe, fast, AI-ready Git context snapshots. MIT licensed.</p>
+        <p style="margin-top:0.75rem">Masking is best-effort — review diffs before sharing.</p>
+      </div>
+      <div>
+        <div class="footer-title">Product</div>
+        <ul>
+          <li><a href="#playground">Live sanitizer</a></li>
+          <li><a href="#api">API console</a></li>
+          <li><a href="#architecture">Architecture</a></li>
+          <li><a href="/health">/health</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">Developers</div>
+        <ul>
+          <li><a href="https://github.com/lakshyakurup/gitsnap-cli" target="_blank" rel="noopener">GitHub repository</a></li>
+          <li><a href="https://github.com/lakshyakurup/gitsnap-cli/blob/main/README.md" target="_blank" rel="noopener">README</a></li>
+          <li><a href="/api/meta">/api/meta</a></li>
+          <li><a href="/api/debug">/api/debug</a></li>
+        </ul>
+      </div>
+    </div>
   </footer>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     const $ = (s) => document.querySelector(s);
@@ -440,8 +915,24 @@ DATABASE_URL=postgres://user:supersecret@db.internal:5432/app</textarea>
       const el = $('#toast');
       el.textContent = msg;
       el.style.display = 'block';
-      setTimeout(() => { el.style.display = 'none'; }, 2200);
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.style.display = 'none'; }, 2200);
     };
+
+    const menuBtn = $('#menu-toggle');
+    const navLinks = $('#nav-links');
+    menuBtn?.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn.textContent = open ? 'Close' : 'Menu';
+    });
+    navLinks?.querySelectorAll('a').forEach((a) => {
+      a.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        menuBtn?.setAttribute('aria-expanded', 'false');
+        if (menuBtn) menuBtn.textContent = 'Menu';
+      });
+    });
 
     let apiAction = 'health';
 
@@ -459,13 +950,15 @@ DATABASE_URL=postgres://user:supersecret@db.internal:5432/app</textarea>
     async function refreshHealth() {
       try {
         const { body } = await api('/health');
-        $('#stat-health').textContent = body.status === 'ok' ? 'Online' : 'Degraded';
-        $('#stat-health').className = body.status === 'ok' ? 'ok' : 'warn';
+        const el = $('#stat-health');
+        el.textContent = body.status === 'ok' ? 'Online' : 'Degraded';
+        el.className = body.status === 'ok' ? 'ok' : 'warn';
         $('#stat-snaps').textContent = body.snapshots ?? '—';
         $('#stat-region').textContent = body.region || 'local';
       } catch {
-        $('#stat-health').textContent = 'Down';
-        $('#stat-health').className = 'err';
+        const el = $('#stat-health');
+        el.textContent = 'Down';
+        el.className = 'err';
       }
     }
 
@@ -490,8 +983,8 @@ DATABASE_URL=postgres://user:supersecret@db.internal:5432/app</textarea>
       const { body } = await api('/api/sanitize', { method: 'POST', body: JSON.stringify({ text }) });
       $('#output-text').value = body.cleaned || '';
       $('#sanitize-meta').innerHTML =
-        `<span class="badge">len ${body.originalLength} → ${body.cleanedLength}</span>` +
-        `<span class="badge">redactions <strong class="ok">${body.redactions}</strong></span>`;
+        `<span class="chip">len ${body.originalLength} → ${body.cleanedLength}</span>` +
+        `<span class="chip">redactions <strong class="ok">${body.redactions ?? 0}</strong></span>`;
     };
 
     $('#btn-sample').onclick = async () => {
@@ -510,8 +1003,12 @@ DATABASE_URL=postgres://user:supersecret@db.internal:5432/app</textarea>
 
     document.querySelectorAll('.tab').forEach((tab) => {
       tab.onclick = () => {
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach((t) => {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
         tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
         apiAction = tab.dataset.action;
       };
     });
