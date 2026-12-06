@@ -18,21 +18,23 @@ Gitsnap captures Git branch, status, diff, recent commits, and recently changed 
 
 ## Contents
 
-- [Quick start](#quick-start)
-- [Demo](#demo)
-- [Features](#features)
-- [Requirements and language support](#requirements-and-language-support)
-- [CLI reference](#cli-reference)
-- [Usage workflows](#usage-workflows)
-- [Output format](#output-format)
-- [Architecture and data flow](#architecture-and-data-flow)
-- [Optional backend API](#optional-backend-api)
-- [Security and privacy](#security-and-privacy)
-- [Development and tests](#development-and-tests)
-- [Project structure](#project-structure)
-- [Limitations](#limitations)
-- [Troubleshooting](#troubleshooting)
-- [Contributing and license](#contributing-and-license)
+| Section | Description |
+| --- | --- |
+| [Quick start](#quick-start) | Install and run the first snapshot |
+| [Demo](#demo) | Example Markdown output |
+| [Features](#features) | What Gitsnap does |
+| [Requirements and language support](#requirements-and-language-support) | Runtime and language notes |
+| [CLI reference](#cli-reference) | All flags, defaults, and examples |
+| [Usage workflows](#usage-workflows) | Common developer flows |
+| [Output format](#output-format) | Markdown and JSON fields |
+| [Architecture and data flow](#architecture-and-data-flow) | How the pieces connect |
+| [Optional backend API](#optional-backend-api) | Local Express server |
+| [Security and privacy](#security-and-privacy) | Masking rules and caveats |
+| [Development and tests](#development-and-tests) | npm scripts and helpers |
+| [Project structure](#project-structure) | Important paths |
+| [Limitations](#limitations) | Current constraints |
+| [Troubleshooting](#troubleshooting) | Common issues and fixes |
+| [Contributing and license](#contributing-and-license) | How to contribute |
 
 ## Quick start
 
