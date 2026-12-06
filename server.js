@@ -6,7 +6,6 @@ const PORT = process.env.PORT || 4000;
 
 app.use(express.json({ limit: '1mb' }));
 
-// CORS for local tooling
 app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
@@ -18,6 +17,7 @@ app.use((req, res, next) => {
 const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 const DB_DIR = isServerless ? '/tmp' : path.join(__dirname, '.data');
 const DB_FILE = path.join(DB_DIR, 'snapshots.json');
+const PUBLIC_DIR = path.join(__dirname, 'public');
 
 let memoryStore = [];
 let useMemory = false;
@@ -71,7 +71,6 @@ function track(req) {
   if (requestLog.length > 100) requestLog.length = 100;
 }
 
-// ---- Secret sanitizer (same rules as CLI) for live demo ----
 const SECRET_PATTERNS = [
   /([A-Z0-9_]*(?:SECRET|KEY|TOKEN|PASSWORD|PASS|AUTH|CREDENTIAL|PRIVATE|API[_-]?KEY)[A-Z0-9_]*\s*[=:]\s*)(['"]?)([^\s'"\\]+)(\2)/gi,
   /(bearer\s+)[a-zA-Z0-9\-\._~\+\/]+=*/gi,
@@ -125,7 +124,6 @@ function formatMarkdown(snapshot) {
   return md;
 }
 
-// -------- Routes --------
 app.get('/health', (req, res) => {
   track(req);
   res.json({
@@ -159,7 +157,6 @@ app.post('/api/snapshots', (req, res) => {
     generatedAt: new Date().toISOString(),
     source: body.source || 'api',
   };
-  // Always sanitize on server side for safety
   for (const key of ['status', 'diff', 'commitLog', 'recentFiles']) {
     if (typeof snap[key] === 'string') snap[key] = sanitizeText(snap[key]);
   }
@@ -180,7 +177,6 @@ app.post('/api/sanitize', (req, res) => {
   track(req);
   const text = typeof req.body?.text === 'string' ? req.body.text : '';
   const cleaned = sanitizeText(text);
-  const redactions = (text.match(/\[REDACTED\]/g) || []).length;
   const after = (cleaned.match(/\[REDACTED\]/g) || []).length;
   res.json({
     originalLength: text.length,
@@ -200,10 +196,7 @@ app.post('/api/format', (req, res) => {
     commitLog: sanitizeText(body.commitLog || ''),
     recentFiles: sanitizeText(body.recentFiles || ''),
   };
-  res.json({
-    markdown: formatMarkdown(snapshot),
-    json: snapshot,
-  });
+  res.json({ markdown: formatMarkdown(snapshot), json: snapshot });
 });
 
 app.get('/api/meta', (req, res) => {
@@ -221,6 +214,7 @@ app.get('/api/meta', (req, res) => {
       { method: 'POST', path: '/api/format', desc: 'Format context as Markdown/JSON' },
       { method: 'GET', path: '/api/meta', desc: 'This metadata' },
       { method: 'GET', path: '/api/debug', desc: 'Runtime debug info' },
+      { method: 'POST', path: '/api/demo/sample', desc: 'Sample leak + sanitized output' },
     ],
     flags: [
       { flag: '--diff / -d', default: 'off', desc: 'Include unstaged git diff' },
@@ -239,6 +233,7 @@ app.get('/api/meta', (req, res) => {
       { file: 'sanitizer.js', role: 'Secret / high-entropy redaction' },
       { file: 'markdownFormatter.js', role: 'AI-ready Markdown output' },
       { file: 'server.js', role: 'Express API + product site backend' },
+      { file: 'public/index.html', role: 'Product website UI' },
     ],
   });
 });
@@ -263,7 +258,6 @@ app.get('/api/debug', (req, res) => {
   });
 });
 
-// Sample snapshot for demos
 app.post('/api/demo/sample', (req, res) => {
   track(req);
   const sample = {
@@ -280,12 +274,21 @@ app.post('/api/demo/sample', (req, res) => {
     diff: sanitizeText(sample.diff),
     commitLog: sanitizeText(sample.commitLog),
   };
-  res.json({
-    raw: sample,
-    sanitized: cleaned,
-    markdown: formatMarkdown(cleaned),
-  });
+  res.json({ raw: sample, sanitized: cleaned, markdown: formatMarkdown(cleaned) });
 });
+
+// Product website
+app.get('/', (req, res) => {
+  track(req);
+  const indexPath = path.join(PUBLIC_DIR, 'index.html');
+  if (fs.existsSync(indexPath)) {
+    res.setHeader('Cache-Control', 'no-cache');
+    return res.sendFile(indexPath);
+  }
+  res.type('html').send('<h1>Gitsnap</h1><p>public/index.html missing</p>');
+});
+
+app.use(express.static(PUBLIC_DIR));
 
 if (require.main === module) {
   ensureDb();
